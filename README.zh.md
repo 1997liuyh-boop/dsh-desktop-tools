@@ -6,13 +6,13 @@
 
 ## 安装
 
-使用满足 `>=0.2.2-rc.1 <0.3.0-0` 的 DSH Desktop，在插件管理器中添加：
+使用满足 `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.3 <0.3.1` 的 DSH Desktop，在插件管理器中添加：
 
 ```text
 https://github.com/1997liuyh-boop/dsh-desktop-tools.git
 ```
 
-选择精确标签 `0.8.0`。插件已经包含辅助进程、预加载脚本、原生功能模块、静态资源和设置页，不需要再安装 `dsh-desktop-runtime`、`dsh-selection-toolbar`、`dsh-floating-ball` 或 `dsh-capture`。
+选择精确标签 `0.8.1`。插件已经包含辅助进程、预加载脚本、原生功能模块、静态资源和设置页，不需要再安装 `dsh-desktop-runtime`、`dsh-selection-toolbar`、`dsh-floating-ball` 或 `dsh-capture`。
 
 安装不依赖 Electron 的 `path.txt`，也不使用 `koffi` 安装脚本。辅助进程会加载对应平台的 Koffi 预编译包。
 

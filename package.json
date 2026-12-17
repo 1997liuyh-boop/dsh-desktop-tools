@@ -1,6 +1,6 @@
 {
   "name": "dsh-desktop-tools",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "type": "module",
   "license": "MIT",
   "description": "Desktop selection toolbar, floating assistant, screenshots, long screenshots and screen recording for DSH",
@@ -14,7 +14,7 @@
   },
   "engines": {
     "node": ">=24.9.0",
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.3 <0.3.1"
   },
   "files": [
     "dist",
@@ -59,9 +59,10 @@
       ]
     },
     "compatibility": {
-      "dsh": "0.2.2-rc.1",
+      "dsh": "0.3.0-rc.3",
       "dshReleases": {
-        "0.2.2-rc.1": "experimental"
+        "0.2.2-rc.1": "experimental",
+        "0.3.0-rc.3": "experimental"
       }
     }
   },
