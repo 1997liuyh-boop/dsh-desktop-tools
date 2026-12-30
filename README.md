@@ -12,7 +12,7 @@ Use DSH Desktop `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.3 <0.3.1 || >=0.4.0-rc.2 <0
 https://github.com/1997liuyh-boop/dsh-desktop-tools.git
 ```
 
-Install tag `0.8.1`. The plugin includes its own helper, preload, native feature modules, static assets, and settings page. No separate `dsh-desktop-runtime`, `dsh-selection-toolbar`, `dsh-floating-ball`, or `dsh-capture` package is required.
+Install tag `0.8.2`. The plugin includes its own helper, preload, native feature modules, static assets, and settings page. No separate `dsh-desktop-runtime`, `dsh-selection-toolbar`, `dsh-floating-ball`, or `dsh-capture` package is required.
 
 Installation does not require an Electron `path.txt` file and does not use the `koffi` install script. The helper loads the matching prebuilt Koffi platform package.
 
