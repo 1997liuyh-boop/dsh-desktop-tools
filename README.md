@@ -6,7 +6,7 @@
 
 ## Install
 
-Use DSH Desktop `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.3 <0.3.1`, then add this repository as one plugin:
+Use DSH Desktop `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.3 <0.3.1 || >=0.4.0-rc.2 <0.4.1`, then add this repository as one plugin:
 
 ```text
 https://github.com/1997liuyh-boop/dsh-desktop-tools.git

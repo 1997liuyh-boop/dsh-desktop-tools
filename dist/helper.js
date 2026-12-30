@@ -141,14 +141,17 @@ var DesktopFeatureContext = class {
 	/** @returns 宿主当前可用模型目录；未连接或请求未成功时为 undefined。 */
 	async modelCatalog() {
 		if (!this.environment.connection() && !this.environment.transport) return void 0;
+		return await this.readModelCatalog("models/catalog") ?? await this.readModelCatalog("session/modelCatalog");
+	}
+	async readModelCatalog(method) {
 		const rpcId = randomUUID();
 		const body = JSON.stringify({
 			type: "client-request",
 			rpcId,
-			method: "session/modelCatalog",
+			method,
 			payload: { args: {} }
 		});
-		const response = await this.request("/api/session/modelCatalog", body);
+		const response = await this.request(`/api/${method}`, body);
 		if (!response.ok) return void 0;
 		const input = await response.json();
 		if (typeof input !== "object" || input === null) return void 0;

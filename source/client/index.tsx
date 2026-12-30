@@ -35,7 +35,7 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
   interface TypertRemoteNamespaceMap { desktopTools: DesktopToolsRemote }
 }
 
-// 只等待挂载前就存在的服务；remote.desktopTools 由下方 apply 中的 $mount 创建，
+// 只等待挂载前就存在的服务；desktopTools 远程命名空间由下方 apply 中的 $mount 创建，
 // 若列入 inject 会形成自等待，插件永远停在 pending 并导致 web boot 失败（与官方 action-cards 一致）
 export const inject = ['slots', 'locale', 'remote']
 
@@ -48,16 +48,13 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
   const namespace = 'desktopTools'
   ctx.effect(() => ctx.locale.register(namespace, { en, zh }), 'desktop-tools: dictionaries')
   const t = ctx.locale.bind(namespace)
-  // remote.desktopTools 由上面的 $mount 创建，不在插件 inject 中；
+  // desktopTools 远程命名空间由上面的 $mount 创建，不在插件 inject 中；
   // 必须在声明了它的内层上下文里读取，否则 cordis 报「cannot get property without inject」（与官方 action-cards 一致）。
-  // DSH 核心的 remote.session 提供与「模型」设置一致的模型目录；单独注入，缺失时只影响模型下拉。
-  type SessionRemote = { modelCatalog(): Promise<RemoteResult<ModelCatalog>> }
-  let sessionRemote: SessionRemote | undefined
-  const sessionScope = ctx.inject(['remote.session'], (scope) => {
-    sessionRemote = (scope.remote as unknown as { session: SessionRemote }).session
-    scope.effect(() => () => { sessionRemote = undefined }, 'desktop-tools: model catalog')
-  })
-  const section = ctx.inject(['remote.desktopTools'], (inner) => {
+  // 服务键 0.4.0 起是 remote:<名>，更早是 remote.<名>；挂载已完成，按实际存在的键等待。
+  const lookup = ctx as unknown as { get(name: string): unknown }
+  const remoteService = (name: string): unknown => lookup.get(`remote:${name}`) ?? lookup.get(`remote.${name}`)
+  const toolsKey = lookup.get('remote:desktopTools') === undefined ? 'remote.desktopTools' : 'remote:desktopTools'
+  const section = ctx.inject([toolsKey] as never, (inner: Context) => {
     const tools = (): DesktopToolsRemote => inner.remote.desktopTools
     const services: DesktopToolsSettingsServices = {
       widgetSnapshot: refresh => tools().widgetSnapshot(refresh),
@@ -71,8 +68,12 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       diagnose: () => tools().diagnose(),
       clearHistory: () => tools().clearHistory(),
       async modelCatalog() {
-        if (sessionRemote === undefined) return undefined
-        const result = await sessionRemote.modelCatalog()
+        // 与「模型」设置一致的模型目录：0.3.0 起在 models 命名空间，更早在 session；缺失时只影响模型下拉。
+        type Catalog = () => Promise<RemoteResult<ModelCatalog>>
+        const models = remoteService('models') as { catalog?: Catalog } | undefined
+        const session = remoteService('session') as { modelCatalog?: Catalog } | undefined
+        const result = await (models?.catalog?.() ?? session?.modelCatalog?.())
+        if (result === undefined) return undefined
         return result.ok ? result.value : undefined
       },
     }
@@ -87,7 +88,6 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     if (disposed) return
     disposed = true
     await section.dispose()
-    await sessionScope.dispose()
     style.remove()
     await unmount()
   }

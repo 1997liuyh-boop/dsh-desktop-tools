@@ -2618,14 +2618,10 @@ window.__ModuleLoader__.load({ id: "dsh-desktop-tools", factory: (require) => {
     const namespace = "desktopTools";
     ctx.effect(() => ctx.locale.register(namespace, { en, zh }), "desktop-tools: dictionaries");
     const t = ctx.locale.bind(namespace);
-    let sessionRemote;
-    const sessionScope = ctx.inject(["remote.session"], (scope) => {
-      sessionRemote = scope.remote.session;
-      scope.effect(() => () => {
-        sessionRemote = void 0;
-      }, "desktop-tools: model catalog");
-    });
-    const section = ctx.inject(["remote.desktopTools"], (inner) => {
+    const lookup = ctx;
+    const remoteService = (name) => lookup.get(`remote:${name}`) ?? lookup.get(`remote.${name}`);
+    const toolsKey = lookup.get("remote:desktopTools") === void 0 ? "remote.desktopTools" : "remote:desktopTools";
+    const section = ctx.inject([toolsKey], (inner) => {
       const tools = () => inner.remote.desktopTools;
       const services = {
         widgetSnapshot: (refresh) => tools().widgetSnapshot(refresh),
@@ -2642,8 +2638,10 @@ window.__ModuleLoader__.load({ id: "dsh-desktop-tools", factory: (require) => {
         diagnose: () => tools().diagnose(),
         clearHistory: () => tools().clearHistory(),
         async modelCatalog() {
-          if (sessionRemote === void 0) return void 0;
-          const result = await sessionRemote.modelCatalog();
+          const models = remoteService("models");
+          const session = remoteService("session");
+          const result = await (models?.catalog?.() ?? session?.modelCatalog?.());
+          if (result === void 0) return void 0;
           return result.ok ? result.value : void 0;
         }
       };
@@ -2669,7 +2667,6 @@ window.__ModuleLoader__.load({ id: "dsh-desktop-tools", factory: (require) => {
       if (disposed) return;
       disposed = true;
       await section.dispose();
-      await sessionScope.dispose();
       style.remove();
       await unmount();
     };

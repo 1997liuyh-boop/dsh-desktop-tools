@@ -140,9 +140,13 @@ export class DesktopFeatureContext {
   async modelCatalog(): Promise<FloatingModelCatalog | undefined> {
     const connection = this.environment.connection()
     if (!connection && !this.environment.transport) return undefined
+    // 模型目录 0.3.0 起在 models 命名空间，更早的宿主在 session
+    return await this.readModelCatalog('models/catalog') ?? await this.readModelCatalog('session/modelCatalog')
+  }
+  private async readModelCatalog(method: string): Promise<FloatingModelCatalog | undefined> {
     const rpcId = randomUUID()
-    const body = JSON.stringify({ type: 'client-request', rpcId, method: 'session/modelCatalog', payload: { args: {} } })
-    const response = await this.request('/api/session/modelCatalog', body)
+    const body = JSON.stringify({ type: 'client-request', rpcId, method, payload: { args: {} } })
+    const response = await this.request(`/api/${method}`, body)
     if (!response.ok) return undefined
     const input: unknown = await response.json()
     if (typeof input !== 'object' || input === null) return undefined

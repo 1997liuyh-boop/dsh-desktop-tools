@@ -6,7 +6,7 @@
 
 ## 安装
 
-使用满足 `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.3 <0.3.1` 的 DSH Desktop，在插件管理器中添加：
+使用满足 `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.3 <0.3.1 || >=0.4.0-rc.2 <0.4.1` 的 DSH Desktop，在插件管理器中添加：
 
 ```text
 https://github.com/1997liuyh-boop/dsh-desktop-tools.git

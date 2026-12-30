@@ -1015,6 +1015,7 @@ const RPC_PATHS = new Set([
 	"session/prompt",
 	"session/cancel",
 	"session/list",
+	"models/catalog",
 	"session/modelCatalog",
 	"$events/result"
 ].map((endpoint) => `/api/${endpoint}`));

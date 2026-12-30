@@ -40,7 +40,7 @@ export interface NativeHostBridge {
 const RPC_PATHS = new Set([
   'workspace/create', 'workspace/rename', 'session/create', 'session/projections',
   'session/selectModel', 'session/rename', 'session/prompt', 'session/cancel',
-  'session/list', 'session/modelCatalog', '$events/result',
+  'session/list', 'models/catalog', 'session/modelCatalog', '$events/result',
 ].map(endpoint => `/api/${endpoint}`))
 const STREAM_ENDPOINTS = new Set(['session/follow', '$events'])
 
